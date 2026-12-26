@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ZIP=$(ls thor-clean*.zip | sort -V | tail -n 1)
+          echo "Building from $ZIP"
+          unzip -o "$ZIP" -d project
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14' }
+      - run: gradle build --no-daemon
+        working-directory: project
+      - uses: actions/upload-artifact@v4
+        with: { name: ninerealms-jar, path: project/build/libs/*.jar }
